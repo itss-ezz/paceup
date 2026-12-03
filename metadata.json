@@ -1,0 +1,6 @@
+{
+  "name": "PaceUp",
+  "description": "Gamified CBSE Class 9 & 10 study planner with full syllabus tracking, Red/Yellow/Green mastery zones, customizable 234 revision system, and AI-powered study schedules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,280 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidGrade(g) {
+      return g is string && (g == '9' || g == '10');
+    }
+
+    function isValidZone(z) {
+      return z is string && (z == 'red' || z == 'yellow' || z == 'green');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'grade', 'targetPercentage',
+          'dailyStudyHours', 'studyDaysPerWeek', 'xp', 'level', 'streakDays',
+          'lastActiveDate', 'mode', 'defaultRevisionIntervals',
+          'unlockedBadges', 'preferredSubjects', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'grade', 'language', 'targetPercentage',
+          'dailyStudyHours', 'studyDaysPerWeek', 'xp', 'level', 'streakDays',
+          'lastActiveDate', 'mode', 'defaultRevisionIntervals',
+          'unlockedBadges', 'preferredSubjects', 'createdAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80
+        && data.email is string && data.email.size() <= 160
+        && isValidGrade(data.grade)
+        && (!('language' in data) || (data.language is string && (data.language == 'en' || data.language == 'hi')))
+        && data.targetPercentage is number && data.targetPercentage >= 0 && data.targetPercentage <= 100
+        && data.dailyStudyHours is number && data.dailyStudyHours >= 0.5 && data.dailyStudyHours <= 16
+        && data.studyDaysPerWeek is number && data.studyDaysPerWeek >= 1 && data.studyDaysPerWeek <= 7
+        && data.xp is number && data.xp >= 0 && data.xp <= 10000000
+        && data.level is number && data.level >= 1 && data.level <= 500
+        && data.streakDays is number && data.streakDays >= 0 && data.streakDays <= 36500
+        && data.lastActiveDate is string && data.lastActiveDate.size() <= 20
+        && data.mode is string && (data.mode == 'auto' || data.mode == 'learning' || data.mode == 'revision')
+        && data.defaultRevisionIntervals is list
+        && data.defaultRevisionIntervals.size() >= 1 && data.defaultRevisionIntervals.size() <= 10
+        && data.defaultRevisionIntervals[0] is number
+        && data.unlockedBadges is list && data.unlockedBadges.size() <= 30
+        && (data.unlockedBadges.size() == 0 || data.unlockedBadges[0] is string)
+        && data.preferredSubjects is list && data.preferredSubjects.size() <= 12
+        && (data.preferredSubjects.size() == 0 || data.preferredSubjects[0] is string)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChapter(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'grade', 'subject', 'title', 'orderIndex', 'priority',
+          'weightage', 'zone', 'aiSuggestedZone', 'zoneOverridden', 'completed',
+          'completedAt', 'confidence', 'hoursSpent', 'notes', 'topics',
+          'revisionStage', 'nextRevisionDate', 'lastRevisedDate',
+          'customIntervals', 'quizAttempts', 'quizCorrect', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'grade', 'subject', 'title', 'titleHi', 'orderIndex', 'priority',
+          'weightage', 'zone', 'aiSuggestedZone', 'zoneOverridden', 'completed',
+          'completedAt', 'confidence', 'hoursSpent', 'notes', 'topics',
+          'revisionStage', 'nextRevisionDate', 'lastRevisedDate',
+          'customIntervals', 'quizAttempts', 'quizCorrect', 'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidGrade(data.grade)
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && (!('titleHi' in data) || (data.titleHi is string && data.titleHi.size() <= 160))
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 500
+        && data.priority is number && data.priority >= 1 && data.priority <= 500
+        && data.weightage is number && data.weightage >= 0 && data.weightage <= 100
+        && isValidZone(data.zone)
+        && isValidZone(data.aiSuggestedZone)
+        && data.zoneOverridden is bool
+        && data.completed is bool
+        && data.completedAt is string && data.completedAt.size() <= 40
+        && data.confidence is number && data.confidence >= 1 && data.confidence <= 5
+        && data.hoursSpent is number && data.hoursSpent >= 0 && data.hoursSpent <= 1000
+        && data.notes is string && data.notes.size() <= 1000
+        && data.topics is list && data.topics.size() <= 50
+        && (data.topics.size() == 0 || data.topics[0] is map)
+        && data.revisionStage is number && data.revisionStage >= 0 && data.revisionStage <= 50
+        && data.nextRevisionDate is string && data.nextRevisionDate.size() <= 20
+        && data.lastRevisedDate is string && data.lastRevisedDate.size() <= 20
+        && data.customIntervals is list && data.customIntervals.size() <= 10
+        && (data.customIntervals.size() == 0 || data.customIntervals[0] is number)
+        && data.quizAttempts is number && data.quizAttempts >= 0 && data.quizAttempts <= 10000
+        && data.quizCorrect is number && data.quizCorrect >= 0 && data.quizCorrect <= 10000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyTask(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'planScope', 'date', 'dayLabel', 'subject', 'chapterId',
+          'chapterTitle', 'taskType', 'title', 'durationMinutes', 'zone',
+          'completed', 'locked', 'isManualOverride', 'orderIndex', 'aiReason',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'planScope', 'date', 'dayLabel', 'subject', 'chapterId',
+          'chapterTitle', 'taskType', 'title', 'durationMinutes', 'zone',
+          'completed', 'locked', 'isManualOverride', 'orderIndex', 'aiReason',
+          'updatedAt'
+        ])
+        && data.uid == userId
+        && data.planScope is string && (data.planScope == 'daily' || data.planScope == 'weekly')
+        && data.date is string && data.date.size() <= 20
+        && data.dayLabel is string && data.dayLabel.size() <= 30
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60
+        && data.chapterId is string && data.chapterId.size() <= 128
+        && data.chapterTitle is string && data.chapterTitle.size() <= 140
+        && data.taskType is string && (data.taskType == 'syllabus' || data.taskType == 'revision_234' || data.taskType == 'practice' || data.taskType == 'custom')
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 180
+        && data.durationMinutes is number && data.durationMinutes >= 5 && data.durationMinutes <= 600
+        && isValidZone(data.zone)
+        && data.completed is bool
+        && data.locked is bool
+        && data.isManualOverride is bool
+        && data.orderIndex is number && data.orderIndex >= 0 && data.orderIndex <= 500
+        && data.aiReason is string && data.aiReason.size() <= 280
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExam(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'grade', 'subject', 'examTitle', 'examDate',
+          'targetMarks', 'notes', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'grade', 'subject', 'examTitle', 'examDate',
+          'targetMarks', 'notes', 'isApproximate', 'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidGrade(data.grade)
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60
+        && data.examTitle is string && data.examTitle.size() >= 1 && data.examTitle.size() <= 120
+        && data.examDate is string && data.examDate.size() >= 8 && data.examDate.size() <= 20
+        && data.targetMarks is number && data.targetMarks >= 1 && data.targetMarks <= 100
+        && data.notes is string && data.notes.size() <= 400
+        && (!('isApproximate' in data) || data.isApproximate is bool)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPracticeSession(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'grade', 'subject', 'chapterId', 'chapterTitle',
+          'totalQuestions', 'correctCount', 'xpEarned', 'completedAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'grade', 'subject', 'chapterId', 'chapterTitle',
+          'totalQuestions', 'correctCount', 'xpEarned', 'completedAt', 'updatedAt'
+        ])
+        && data.uid == userId
+        && isValidGrade(data.grade)
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 60
+        && data.chapterId is string && data.chapterId.size() <= 128
+        && data.chapterTitle is string && data.chapterTitle.size() <= 140
+        && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 100
+        && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= data.totalQuestions
+        && data.xpEarned is number && data.xpEarned >= 0 && data.xpEarned <= 10000
+        && data.completedAt is string && data.completedAt.size() <= 40
+        && data.updatedAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'grade', 'language', 'targetPercentage', 'dailyStudyHours',
+          'studyDaysPerWeek', 'xp', 'level', 'streakDays', 'lastActiveDate',
+          'mode', 'defaultRevisionIntervals', 'unlockedBadges',
+          'preferredSubjects', 'updatedAt'
+        ]);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /chapters/{chapterId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(chapterId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().uid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(chapterId)
+          && isValidChapter(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(chapterId)
+          && isValidChapter(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'grade', 'subject', 'title', 'titleHi', 'orderIndex', 'priority', 'weightage',
+            'zone', 'aiSuggestedZone', 'zoneOverridden', 'completed', 'completedAt',
+            'confidence', 'hoursSpent', 'notes', 'topics', 'revisionStage',
+            'nextRevisionDate', 'lastRevisedDate', 'customIntervals',
+            'quizAttempts', 'quizCorrect', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(chapterId);
+      }
+
+      match /studyTasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().uid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(taskId)
+          && isValidStudyTask(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(taskId)
+          && isValidStudyTask(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'planScope', 'date', 'dayLabel', 'subject', 'chapterId', 'chapterTitle',
+            'taskType', 'title', 'durationMinutes', 'zone', 'completed', 'locked',
+            'isManualOverride', 'orderIndex', 'aiReason', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(taskId);
+      }
+
+      match /exams/{examId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(examId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().uid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(examId)
+          && isValidExam(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(userId) && isValidId(userId) && isValidId(examId)
+          && isValidExam(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'grade', 'subject', 'examTitle', 'examDate', 'targetMarks', 'notes', 'isApproximate', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(examId);
+      }
+
+      match /practiceSessions/{sessionId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(sessionId);
+        allow list: if isOwner(userId) && isValidId(userId) && existing().uid == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(userId) && isValidId(sessionId)
+          && isValidPracticeSession(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(sessionId);
+      }
+    }
+  }
+}

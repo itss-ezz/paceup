@@ -1,0 +1,224 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student profile, preferences, language, gamification stats, and customizable 234 revision defaults.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "maxLength": 160 },
+        "grade": { "type": "string", "enum": ["9", "10"] },
+        "language": { "type": "string", "enum": ["en", "hi"] },
+        "targetPercentage": { "type": "number" },
+        "dailyStudyHours": { "type": "number" },
+        "studyDaysPerWeek": { "type": "number" },
+        "xp": { "type": "number" },
+        "level": { "type": "number" },
+        "streakDays": { "type": "number" },
+        "lastActiveDate": { "type": "string", "maxLength": 20 },
+        "mode": { "type": "string", "enum": ["auto", "learning", "revision"] },
+        "defaultRevisionIntervals": { "type": "array" },
+        "unlockedBadges": { "type": "array" },
+        "preferredSubjects": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "grade",
+        "targetPercentage",
+        "dailyStudyHours",
+        "studyDaysPerWeek",
+        "xp",
+        "level",
+        "streakDays",
+        "lastActiveDate",
+        "mode",
+        "defaultRevisionIntervals",
+        "unlockedBadges",
+        "preferredSubjects",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChapterProgress": {
+      "title": "ChapterProgress",
+      "description": "CBSE Class 9 or 10 chapter with bilingual titles, customizable topics, Red/Yellow/Green zone, and 234 revision schedule.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grade": { "type": "string", "enum": ["9", "10"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "titleHi": { "type": "string", "maxLength": 160 },
+        "orderIndex": { "type": "number" },
+        "priority": { "type": "number" },
+        "weightage": { "type": "number" },
+        "zone": { "type": "string", "enum": ["red", "yellow", "green"] },
+        "aiSuggestedZone": { "type": "string", "enum": ["red", "yellow", "green"] },
+        "zoneOverridden": { "type": "boolean" },
+        "completed": { "type": "boolean" },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "confidence": { "type": "number" },
+        "hoursSpent": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "topics": { "type": "array" },
+        "revisionStage": { "type": "number" },
+        "nextRevisionDate": { "type": "string", "maxLength": 20 },
+        "lastRevisedDate": { "type": "string", "maxLength": 20 },
+        "customIntervals": { "type": "array" },
+        "quizAttempts": { "type": "number" },
+        "quizCorrect": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "grade",
+        "subject",
+        "title",
+        "orderIndex",
+        "priority",
+        "weightage",
+        "zone",
+        "aiSuggestedZone",
+        "zoneOverridden",
+        "completed",
+        "completedAt",
+        "confidence",
+        "hoursSpent",
+        "notes",
+        "topics",
+        "revisionStage",
+        "nextRevisionDate",
+        "lastRevisedDate",
+        "customIntervals",
+        "quizAttempts",
+        "quizCorrect",
+        "updatedAt"
+      ]
+    },
+    "StudyPlanTask": {
+      "title": "StudyPlanTask",
+      "description": "AI-generated or manually overridden daily/weekly study plan task.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planScope": { "type": "string", "enum": ["daily", "weekly"] },
+        "date": { "type": "string", "maxLength": 20 },
+        "dayLabel": { "type": "string", "maxLength": 30 },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "chapterTitle": { "type": "string", "maxLength": 140 },
+        "taskType": { "type": "string", "enum": ["syllabus", "revision_234", "practice", "custom"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "durationMinutes": { "type": "number" },
+        "zone": { "type": "string", "enum": ["red", "yellow", "green"] },
+        "completed": { "type": "boolean" },
+        "locked": { "type": "boolean" },
+        "isManualOverride": { "type": "boolean" },
+        "orderIndex": { "type": "number" },
+        "aiReason": { "type": "string", "maxLength": 280 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "planScope",
+        "date",
+        "dayLabel",
+        "subject",
+        "chapterId",
+        "chapterTitle",
+        "taskType",
+        "title",
+        "durationMinutes",
+        "zone",
+        "completed",
+        "locked",
+        "isManualOverride",
+        "orderIndex",
+        "aiReason",
+        "updatedAt"
+      ]
+    },
+    "ExamDate": {
+      "title": "ExamDate",
+      "description": "Customizable CBSE subject exam datesheet entry.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grade": { "type": "string", "enum": ["9", "10"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "examTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "examDate": { "type": "string", "minLength": 8, "maxLength": 20 },
+        "targetMarks": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 400 },
+        "isApproximate": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "grade",
+        "subject",
+        "examTitle",
+        "examDate",
+        "targetMarks",
+        "notes",
+        "updatedAt"
+      ]
+    },
+    "PracticeSession": {
+      "title": "PracticeSession",
+      "description": "Completed practice quiz record for analytics and weak-area detection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grade": { "type": "string", "enum": ["9", "10"] },
+        "subject": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "chapterId": { "type": "string", "maxLength": 128 },
+        "chapterTitle": { "type": "string", "maxLength": 140 },
+        "totalQuestions": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "xpEarned": { "type": "number" },
+        "completedAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid",
+        "grade",
+        "subject",
+        "chapterId",
+        "chapterTitle",
+        "totalQuestions",
+        "correctCount",
+        "xpEarned",
+        "completedAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private student profile, target percentage, language, study mode, and gamification stats."
+    },
+    "/users/{userId}/chapters/{chapterId}": {
+      "schema": { "$ref": "#/entities/ChapterProgress" },
+      "description": "Student syllabus chapters with topic checklists, Red/Yellow/Green zones, and 234 revision schedules."
+    },
+    "/users/{userId}/studyTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyPlanTask" },
+      "description": "Editable AI-generated and manual-override daily/weekly study plan tasks."
+    },
+    "/users/{userId}/exams/{examId}": {
+      "schema": { "$ref": "#/entities/ExamDate" },
+      "description": "Custom subject-wise exam countdown datesheet."
+    },
+    "/users/{userId}/practiceSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/PracticeSession" },
+      "description": "Practice quiz history for accuracy analytics and weak area detection."
+    }
+  }
+}
